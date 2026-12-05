@@ -33,7 +33,7 @@ jobs:
       - name: Inject Custom CSS
         working-directory: ./jellyfin-web/dist
         run: |
-          sed -i 's|</head>|<link rel="stylesheet" href="https://raw.githubusercontent.com/peter63621/cssforjellyfin/refs/heads/main/tema.css"></head>|g' index.html
+          sed -i 's|</head>|<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/LitCastVlog/Flow@main/CSS/ScyFlow-main.css"></head>|g' index.html
 
       - name: Build Tizen Web Package
         working-directory: ./jellyfin-tizen
