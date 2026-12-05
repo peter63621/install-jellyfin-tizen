@@ -1,3 +1,4 @@
+# https://raw.githubusercontent.com/peter63621/cssforjellyfin/refs/heads/main/tema.css
 name: Build Custom Jellyfin Tizen
 
 on:
@@ -27,22 +28,29 @@ jobs:
       - name: Build jellyfin-web
         working-directory: ./jellyfin-web
         run: |
-          npm ci --no-audit
+          npm install --no-audit --no-fund
           USE_SYSTEM_FONTS=1 npm run build:production
 
       - name: Inject Custom CSS
         working-directory: ./jellyfin-web/dist
         run: |
-          sed -i 's|</head>|<link rel="stylesheet" href="https://raw.githubusercontent.com/peter63621/cssforjellyfin/refs/heads/main/tema.css"></head>|g' index.html
+          sed -i 's|</head>|<link rel="stylesheet" href="https://raw.githubusercontent.com/vase-meno/moje-jellyfin-css/main/tema.css"></head>|g' index.html
 
       - name: Build Tizen Web Package
         working-directory: ./jellyfin-tizen
         env:
           JELLYFIN_WEB_DIR: ${{ github.workspace }}/jellyfin-web/dist
         run: |
-          npm ci --no-audit
+          npm install --no-audit --no-fund
           npx gulp
-          zip -r ${{ github.workspace }}/Jellyfin-unsigned.wgt www config.xml icon.png
+          if [ -f config.xml ] && [ ! -f www/config.xml ]; then
+            cp config.xml www/config.xml
+          fi
+          if [ -f icon.png ] && [ ! -f www/icon.png ]; then
+            cp icon.png www/icon.png
+          fi
+          ls -la www/config.xml www/icon.png
+          cd www && zip -r ${{ github.workspace }}/Jellyfin-unsigned.wgt .
 
       - name: Upload WGT Artifact
         uses: actions/upload-artifact@v4
